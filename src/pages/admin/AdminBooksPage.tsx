@@ -15,9 +15,20 @@ export function AdminBooksPage() {
   const isSubmitting = navigation.state === "submitting";
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null);
 
+  const modalBook =
+    pendingDelete && books.some((book) => book.id === pendingDelete.id)
+      ? pendingDelete
+      : null;
+
   const categoryMap = new Map<number, string>(
     categories.map((category) => [category.id, category.name]),
   );
+
+  function handleCloseModal() {
+    if (!isSubmitting) {
+      setPendingDelete(null);
+    }
+  }
 
   return (
     <PageContainer className="gap-gutter-lg">
@@ -43,7 +54,7 @@ export function AdminBooksPage() {
 
       {books.length === 0 ? (
         <EmptyState
-          title="No books in catalog"
+          title="No books yet"
           description="Add your first book to get started."
           action={
             <Link to="/admin/books/create" className={buttonClasses("primary", "md")}>
@@ -60,22 +71,23 @@ export function AdminBooksPage() {
       )}
 
       <ConfirmModal
-        open={pendingDelete !== null}
+        open={modalBook !== null}
         title="Delete this book?"
-        onClose={() => setPendingDelete(null)}
+        onClose={handleCloseModal}
         actions={
           <>
             <Button
               variant="secondary"
               size="md"
-              onClick={() => setPendingDelete(null)}
+              disabled={isSubmitting}
+              onClick={handleCloseModal}
             >
               Cancel
             </Button>
-            {pendingDelete ? (
+            {modalBook ? (
               <Form
                 method="post"
-                action={`/admin/books/${pendingDelete.id}/delete`}
+                action={`/admin/books/${modalBook.id}/delete`}
               >
                 <Button
                   type="submit"
@@ -83,7 +95,7 @@ export function AdminBooksPage() {
                   size="md"
                   disabled={isSubmitting}
                 >
-                  Delete
+                  {isSubmitting ? "Deleting..." : "Delete"}
                 </Button>
               </Form>
             ) : null}
@@ -91,7 +103,7 @@ export function AdminBooksPage() {
         }
       >
         You are about to delete{" "}
-        <strong className="text-on-surface">{pendingDelete?.title}</strong>. This
+        <strong className="text-on-surface">{modalBook?.title}</strong>. This
         action cannot be undone.
       </ConfirmModal>
     </PageContainer>

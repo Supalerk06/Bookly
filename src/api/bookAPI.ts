@@ -40,20 +40,22 @@ export function getBook(
 
 // ===== [B] WRITE =====
 
-export async function createBook(input: BookInput): Promise<Book> {
-  // TODO [B]: create book via POST /books
-  void input;
-  throw new Error("createBook not implemented");
+export function createBook(input: BookInput): Promise<Book> {
+  return request<Book>("/books", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }
 
-export async function updateBook(id: number, input: BookInput): Promise<Book> {
-  // TODO [B]: update book via PUT /books/:id
-  void id;
-  void input;
-  throw new Error("updateBook not implemented");
+export function updateBook(id: number, input: BookInput): Promise<Book> {
+  return request<Book>(`/books/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
 }
 
-export async function deleteBook(id: number): Promise<void> {
-  // TODO [B]: delete book via DELETE /books/:id
-  void id;
+export function deleteBook(id: number): Promise<void> {
+  return request<void>(`/books/${id}`, {
+    method: "DELETE",
+  });
 }

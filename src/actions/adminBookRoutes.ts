@@ -3,7 +3,7 @@ import {
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from "react-router";
-import { getBooks } from "../api/bookAPI";
+import { deleteBook, getBooks } from "../api/bookAPI";
 import { getCategories } from "../api/categoryAPI";
 import type { Book, BookActionData, Category } from "../types";
 
@@ -48,7 +48,14 @@ export async function updateBookAction({
 export async function deleteBookAction({
   params,
 }: ActionFunctionArgs): Promise<Response> {
-  // TODO [B]: await deleteBook(Number(params.id))
-  void params;
+  const id = Number(params.id);
+  if (!params.id || !Number.isInteger(id) || id <= 0) {
+    throw new Response("Invalid book ID", {
+      status: 400,
+      statusText: "Invalid book ID",
+    });
+  }
+
+  await deleteBook(id);
   return redirect("/admin/books");
 }
