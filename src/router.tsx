@@ -15,9 +15,9 @@ import {
   createBookAction,
   deleteBookAction,
   updateBookAction,
-} from "./routes/adminBookRoutes";
-import { bookDetailLoader, booksLoader } from "./routes/bookLoaders";
-import { checkoutAction } from "./routes/cartRoutes";
+} from "./actions/adminBookRoutes";
+import { bookDetailLoader, booksLoader } from "./actions/bookLoaders";
+import { checkoutAction } from "./actions/cartRoutes";
 
 export const router = createBrowserRouter([
   {

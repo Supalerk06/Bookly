@@ -6,7 +6,7 @@ import { ConfirmModal } from "../../components/ConfirmModal";
 import { EmptyState } from "../../components/EmptyState";
 import { Icon } from "../../components/Icon";
 import { PageContainer } from "../../components/PageContainer";
-import type { adminBooksLoader } from "../../routes/adminBookRoutes";
+import type { adminBooksLoader } from "../../actions/adminBookRoutes";
 import type { Book } from "../../types";
 
 export function AdminBooksPage() {

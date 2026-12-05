@@ -4,7 +4,7 @@ import type {
   bookFormLoader,
   createBookAction,
   updateBookAction,
-} from "../../routes/adminBookRoutes";
+} from "../../actions/adminBookRoutes";
 
 // TODO [B]: build from stitch_bookly_bookstore_web_app/admin_add_edit_book/code.html
 export function BookFormPage() {

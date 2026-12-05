@@ -1,6 +1,6 @@
 import { useLoaderData } from "react-router";
 import { PageContainer } from "../../components/PageContainer";
-import type { bookDetailLoader } from "../../routes/bookLoaders";
+import type { bookDetailLoader } from "../../actions/bookLoaders";
 
 // TODO [A]: build from stitch_bookly_bookstore_web_app/book_detail/code.html
 export function BookDetailPage() {
