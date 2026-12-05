@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookly — Delete confirmation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cover-linen': '#EAE2D6',
+        'cover-sage': '#DCE2D5',
+        'cover-clay': '#E6D6C8',
+        'cover-taupe': '#DFD8CE',
+        'cover-olive': '#D6DCD0',
+        'cover-sand': '#EDE6DA',
+        'cover-terracotta': '#E7D3C9',
+        'cover-stone': '#DDD9D0',
+        'cover-ink': '#3A3128',
+        'cover-muted': '#5E5245',
+        'light-background': '#F6F1EA',
+        'light-surface': '#FBF8F3',
+        'light-surface-hover': '#F2ECE3',
+        'light-outline': '#E3D9CB',
+        'light-on-surface': '#3A3128',
+        'light-on-surface-muted': '#756759',
+        'light-primary': '#8B5E3C',
+        'light-on-primary': '#FBF8F3',
+        'light-secondary': '#6B7F5E',
+        'light-on-secondary': '#0C0B0B',
+        'light-secondary-container': '#EDF1EA',
+        'light-on-secondary-container': '#3B4A32',
+        'light-error': '#B4532A',
+        'light-on-error': '#FBF8F3',
+        'light-error-container': '#F7EAE4',
+        'light-on-error-container': '#7A3418',
+        'dark-background': '#1F1B17',
+        'dark-surface': '#2A251F',
+        'dark-surface-hover': '#332D26',
+        'dark-outline': '#3C352D',
+        'dark-on-surface': '#EDE5D8',
+        'dark-on-surface-muted': '#A89B89',
+        'dark-primary': '#D09A6A',
+        'dark-on-primary': '#1F1B17',
+        'dark-secondary': '#9DB08C',
+        'dark-on-secondary': '#1F1B17',
+        'dark-secondary-container': '#2B3325',
+        'dark-on-secondary-container': '#C9D8BC',
+        'dark-error': '#E07A5F',
+        'dark-on-error': '#1F1B17',
+        'dark-error-container': '#3D2620',
+        'dark-on-error-container': '#F2A894',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Baskerville"', 'sans-serif'],
+        'headline': ['"Libre Baskerville"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Libre+Baskerville:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Underlying Admin Book Management Page -->
+    <header class="bg-light-surface dark:bg-dark-surface border-b border-light-outline dark:border-dark-outline">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-4">
+        <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Bookly</span>
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
+          <span class="py-1 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Books</span>
+          <span class="py-1 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Cart</span>
+          <span class="py-1 border-b-2 border-light-primary dark:border-dark-primary font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Admin</span>
+        </nav>
+        <div class="w-9 h-9 rounded border border-light-outline dark:border-dark-outline bg-light-background dark:bg-dark-background flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">dark_mode</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="border-b border-light-outline dark:border-dark-outline bg-light-background dark:bg-dark-background">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-3 flex items-center gap-6">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Admin mode</span>
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface underline underline-offset-4 decoration-light-primary dark:decoration-dark-primary" data-design-text-token="label-md">All books</span>
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Add book</span>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl sm:py-section flex flex-col gap-gutter-lg" aria-hidden="true">
+      <div class="flex items-center justify-between">
+        <h1 class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="display-lg">Manage books</h1>
+        <span class="px-4 py-2.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg" data-design-text-token="label-lg">Add book</span>
+      </div>
+      <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-lg p-4 flex flex-col gap-4">
+        <div class="h-10 border-b border-light-outline dark:border-dark-outline"></div>
+        <div class="h-12 border-b border-light-outline dark:border-dark-outline"></div>
+        <div class="h-12 border-b border-light-outline dark:border-dark-outline"></div>
+        <div class="h-12 border-b border-light-outline dark:border-dark-outline"></div>
+        <div class="h-12"></div>
+      </div>
+    </main>
+
+    <!-- Dimmed Warm Backdrop + Centered Modal -->
+    <div class="fixed inset-0 z-50 bg-light-on-surface/25 dark:bg-dark-background/80 flex items-center justify-center p-4">
+      <dialog role="alertdialog" open data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="modal-delete-title" aria-describedby="modal-delete-desc" class="static m-0 w-full max-w-md rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline p-6 flex flex-col gap-4">
+        <header>
+          <h2 id="modal-delete-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Delete this book?</h2>
+        </header>
+
+        <div id="modal-delete-desc" class="flex flex-col gap-2">
+          <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-md">
+            You are about to remove <strong class="text-light-on-surface dark:text-dark-on-surface">1984</strong> by George Orwell from the catalog.
+          </p>
+          <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-md">
+            This action cannot be undone.
+          </p>
+        </div>
+
+        <footer class="flex items-center justify-end gap-3 pt-2">
+          <a href="../admin-books/AdminBookManagement.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="px-4 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover" data-design-text-token="label-lg">Cancel</a>
+          <a href="../admin-books/AdminBookManagement.html" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="px-4 py-2 rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg hover:opacity-90" data-design-text-token="label-lg">Delete</a>
+        </footer>
+      </dialog>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,78 +1,102 @@
 # Bookly
-INT251 FRONTEND DEVELOPMENT FRAMEWORK - Final Project
 
-# React + TypeScript + Vite
+Bookly is an independent online bookstore SPA built for INT251 (Frontend Development Framework) using React 19, TypeScript (strict), React Router v7 Data mode, Tailwind CSS v4, and `json-server`.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Setup
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run server   # starts json-server on http://localhost:3001
+npm run dev      # starts Vite dev server
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Routes
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Path | Element | Loader / Action |
+|---|---|---|
+| `/` | Redirect to `/books` | `loader` |
+| `/books` | `BookListPage` | `booksLoader` |
+| `/books/:id` | `BookDetailPage` | `bookDetailLoader` |
+| `/cart` | `CartPage` | `checkoutAction` |
+| `/admin` | Redirect to `/admin/books` | `loader` |
+| `/admin/books` | `AdminBooksPage` | `adminBooksLoader` |
+| `/admin/books/create` | `BookFormPage` | `bookFormLoader`, `createBookAction` |
+| `/admin/books/edit/:id` | `BookFormPage` | `bookFormLoader`, `updateBookAction` |
+| `/admin/books/:id/delete` | — | `deleteBookAction` |
+| `*` | `NotFoundPage` | — |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Folder map
 
 ```
+src/
+  main.tsx               StrictMode > ThemeProvider > CartProvider > RouterProvider
+  router.tsx             All routes wired
+  index.css              Design tokens and base styles
+  types/index.ts         Shared TypeScript types
+  utils/                 format.ts, cover.ts, validateBook.ts
+  api/                   client.ts, bookAPI.ts, categoryAPI.ts, orderAPI.ts
+  routes/                bookLoaders.ts, cartRoutes.ts, adminBookRoutes.ts
+  context/               ThemeContext.tsx, CartContext.tsx, cartReducer.ts
+  hooks/                 useDebounce.ts
+  layouts/               RootLayout.tsx, AdminLayout.tsx
+  pages/
+    user/                BookListPage, BookDetailPage, CartPage
+    admin/               AdminBooksPage, BookFormPage
+    ErrorPage.tsx
+    NotFoundPage.tsx
+  components/            Icon, Button, PageContainer, EmptyState, LoadingScreen,
+                         Navbar, Footer, ThemeToggle, BookCard, SearchFilterBar,
+                         BookTable, ConfirmModal
+```
+
+## Design token cheat sheet
+
+### Semantic colors
+
+- Surfaces: `bg-background`, `bg-surface`, `bg-surface-hover`
+- Borders: `border-outline`
+- Text: `text-on-surface`, `text-on-surface-muted`
+- Primary: `bg-primary`, `text-on-primary`, `border-primary`, `decoration-primary`
+- Secondary / chips: `bg-secondary`, `text-on-secondary`, `bg-secondary-container`, `text-on-secondary-container`
+- Error / destructive: `bg-error`, `text-on-error`, `bg-error-container`, `text-on-error-container`
+- Cover fallback tones: `bg-cover-linen`, `bg-cover-sage`, `bg-cover-clay`, `bg-cover-taupe`, `bg-cover-olive`, `bg-cover-sand`, `bg-cover-terracotta`, `bg-cover-stone`
+
+### Typography, spacing, and radii
+
+- Fonts: `font-display`, `font-headline` (Libre Baskerville); `font-title`, `font-body`, `font-label` (Lato)
+- Type scale: `text-display-lg`, `text-display-lg-mobile`, `text-headline-lg`, `text-headline-md`, `text-title-lg`, `text-title-md`, `text-body-lg`, `text-body-md`, `text-label-lg`, `text-label-md`, `text-label-sm`
+- Spacing: `gutter-xs` (4px), `gutter-sm` (8px), `gutter-md` (16px), `gutter-lg` (24px), `gutter-xl` (32px), `section` (48px)
+- Radii: `rounded-sm` (6px), `rounded-md` (8px), `rounded-lg` (12px), `rounded-full`
+
+### Design HTML translation table
+
+| Design HTML | React code |
+|---|---|
+| `bg-light-X dark:bg-dark-X` (and `text-`, `border-`, `divide-`, `ring-`, `decoration-`, `placeholder:`, `hover:`, `focus:`) | Single semantic class `bg-X` |
+| `bg-light-on-surface/40 dark:bg-dark-background/80` | `bg-on-surface/40 dark:bg-background/80` |
+| `rounded` (bare) | `rounded-md` |
+| `shadow-md hover:shadow-lg` on cards | Removed (flat, borders only) |
+| `<span class="material-symbols-outlined">name</span>` | `<Icon name="name" />` |
+
+## Ownership
+
+### [A] User side
+
+- `src/api/bookAPI.ts`: `getBooks` query param mapping (`q`, `categoryId`, `_sort`, `_order`) and `getBook`
+- `src/api/orderAPI.ts`: `createOrder`
+- `src/routes/bookLoaders.ts`: `booksLoader` URL query param reading and `bookDetailLoader`
+- `src/routes/cartRoutes.ts`: `checkoutAction`
+- `src/context/cartReducer.ts` & `src/context/CartContext.tsx`: cart reducer actions and `localStorage["bookly-cart"]` persistence
+- `src/hooks/useDebounce.ts`: debounce implementation
+- `src/components/BookCard.tsx`: wire "Add to cart" button to `useCart().addItem`
+- `src/components/SearchFilterBar.tsx`: sync inputs with URL query params and debounce search
+- `src/pages/user/BookDetailPage.tsx`: implement from `stitch_bookly_bookstore_web_app/book_detail/code.html`
+- `src/pages/user/CartPage.tsx`: implement from `stitch_bookly_bookstore_web_app/shopping_cart/code.html` (including `CartItemRow`)
+- `src/pages/ErrorPage.tsx` & `src/pages/NotFoundPage.tsx`: refine from `error_something_went_wrong/code.html` and `404_page_not_found/code.html`
+
+### [B] Admin side
+
+- `src/api/bookAPI.ts`: `createBook`, `updateBook`, `deleteBook`
+- `src/utils/validateBook.ts`: form validation rules
+- `src/routes/adminBookRoutes.ts`: `bookFormLoader`, `createBookAction`, `updateBookAction`, `deleteBookAction`
+- `src/pages/admin/BookFormPage.tsx`: implement from `stitch_bookly_bookstore_web_app/admin_add_edit_book/code.html` (including `FormField`)

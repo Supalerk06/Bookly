@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Form, Link, useLoaderData, useNavigation } from "react-router";
+import { BookTable } from "../../components/BookTable";
+import { Button, buttonClasses } from "../../components/Button";
+import { ConfirmModal } from "../../components/ConfirmModal";
+import { EmptyState } from "../../components/EmptyState";
+import { Icon } from "../../components/Icon";
+import { PageContainer } from "../../components/PageContainer";
+import type { adminBooksLoader } from "../../routes/adminBookRoutes";
+import type { Book } from "../../types";
+
+export function AdminBooksPage() {
+  const { books, categories } = useLoaderData<typeof adminBooksLoader>();
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state === "submitting";
+  const [pendingDelete, setPendingDelete] = useState<Book | null>(null);
+
+  const categoryMap = new Map<number, string>(
+    categories.map((category) => [category.id, category.name]),
+  );
+
+  return (
+    <PageContainer className="gap-gutter-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface">
+            Manage books
+          </h1>
+          <p className="font-body text-body-md text-on-surface-muted">
+            {books.length} {books.length === 1 ? "title" : "titles"} currently
+            in the Bookly catalog.
+          </p>
+        </div>
+
+        <Link
+          to="/admin/books/create"
+          className={buttonClasses("primary", "md", "self-start sm:self-auto")}
+        >
+          <Icon name="add" className="text-[18px]" />
+          <span>Add book</span>
+        </Link>
+      </div>
+
+      {books.length === 0 ? (
+        <EmptyState
+          title="No books in catalog"
+          description="Add your first book to get started."
+          action={
+            <Link to="/admin/books/create" className={buttonClasses("primary", "md")}>
+              Add book
+            </Link>
+          }
+        />
+      ) : (
+        <BookTable
+          books={books}
+          categories={categoryMap}
+          onDelete={setPendingDelete}
+        />
+      )}
+
+      <ConfirmModal
+        open={pendingDelete !== null}
+        title="Delete this book?"
+        onClose={() => setPendingDelete(null)}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => setPendingDelete(null)}
+            >
+              Cancel
+            </Button>
+            {pendingDelete ? (
+              <Form
+                method="post"
+                action={`/admin/books/${pendingDelete.id}/delete`}
+              >
+                <Button
+                  type="submit"
+                  variant="danger"
+                  size="md"
+                  disabled={isSubmitting}
+                >
+                  Delete
+                </Button>
+              </Form>
+            ) : null}
+          </>
+        }
+      >
+        You are about to delete{" "}
+        <strong className="text-on-surface">{pendingDelete?.title}</strong>. This
+        action cannot be undone.
+      </ConfirmModal>
+    </PageContainer>
+  );
+}

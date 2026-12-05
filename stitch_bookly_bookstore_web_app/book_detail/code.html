@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookly — The Hobbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cover-linen': '#EAE2D6',
+        'cover-sage': '#DCE2D5',
+        'cover-clay': '#E6D6C8',
+        'cover-taupe': '#DFD8CE',
+        'cover-olive': '#D6DCD0',
+        'cover-sand': '#EDE6DA',
+        'cover-terracotta': '#E7D3C9',
+        'cover-stone': '#DDD9D0',
+        'cover-ink': '#3A3128',
+        'cover-muted': '#5E5245',
+        'light-background': '#F6F1EA',
+        'light-surface': '#FBF8F3',
+        'light-surface-hover': '#F2ECE3',
+        'light-outline': '#E3D9CB',
+        'light-on-surface': '#3A3128',
+        'light-on-surface-muted': '#756759',
+        'light-primary': '#8B5E3C',
+        'light-on-primary': '#FBF8F3',
+        'light-secondary': '#6B7F5E',
+        'light-on-secondary': '#0C0B0B',
+        'light-secondary-container': '#EDF1EA',
+        'light-on-secondary-container': '#3B4A32',
+        'light-error': '#B4532A',
+        'light-on-error': '#FBF8F3',
+        'light-error-container': '#F7EAE4',
+        'light-on-error-container': '#7A3418',
+        'dark-background': '#1F1B17',
+        'dark-surface': '#2A251F',
+        'dark-surface-hover': '#332D26',
+        'dark-outline': '#3C352D',
+        'dark-on-surface': '#EDE5D8',
+        'dark-on-surface-muted': '#A89B89',
+        'dark-primary': '#D09A6A',
+        'dark-on-primary': '#1F1B17',
+        'dark-secondary': '#9DB08C',
+        'dark-on-secondary': '#1F1B17',
+        'dark-secondary-container': '#2B3325',
+        'dark-on-secondary-container': '#C9D8BC',
+        'dark-error': '#E07A5F',
+        'dark-on-error': '#1F1B17',
+        'dark-error-container': '#3D2620',
+        'dark-on-error-container': '#F2A894',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Baskerville"', 'sans-serif'],
+        'headline': ['"Libre Baskerville"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Libre+Baskerville:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navbar -->
+    <header class="bg-light-surface dark:bg-dark-surface border-b border-light-outline dark:border-dark-outline sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-4">
+        <a href="../book-listing/BookListing.html" class="inline-flex items-center gap-2 font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="headline-md">
+          <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">auto_stories</span>
+          <span>Bookly</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
+          <a href="../book-listing/BookListing.html" class="py-1 border-b-2 border-light-primary dark:border-dark-primary inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+            <span>Books</span>
+          </a>
+          <a href="../shopping-cart/ShoppingCart.html" class="py-1 border-b-2 border-transparent hover:border-light-outline dark:hover:border-dark-outline inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span>Cart</span>
+            <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2</span>
+          </a>
+          <a href="../admin-books/AdminBookManagement.html" class="py-1 border-b-2 border-transparent hover:border-light-outline dark:hover:border-dark-outline inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Admin</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline dark:border-dark-outline bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change cursor-pointer">
+            <span id="theme-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
+          </button>
+          <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline dark:border-dark-outline bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="hidden md:hidden border-t border-light-outline dark:border-dark-outline px-gutter-md py-3 flex flex-col gap-2 bg-light-surface dark:bg-dark-surface">
+        <a href="../book-listing/BookListing.html" class="py-2 font-label text-label-lg text-light-primary dark:text-dark-primary" data-design-text-token="label-lg">Books</a>
+        <a href="../shopping-cart/ShoppingCart.html" class="py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface flex items-center justify-between" data-design-text-token="label-lg">
+          <span>Cart</span>
+          <span class="px-2 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container text-label-sm tabular-nums">2</span>
+        </a>
+        <a href="../admin-books/AdminBookManagement.html" class="py-2 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Admin</a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl sm:py-section flex flex-col gap-gutter-xl">
+      <div>
+        <a href="../book-listing/BookListing.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Back to books</span>
+        </a>
+      </div>
+
+      <section class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Large Book Cover -->
+        <div class="md:col-span-5">
+          <div class="aspect-[2/3] w-full max-w-sm mx-auto rounded-lg bg-cover-sage border border-light-outline dark:border-dark-outline p-8 flex flex-col justify-between">
+            <span class="font-label text-label-md text-cover-muted" data-design-text-token="label-md">Sci-Fi &amp; Fantasy</span>
+            <div class="flex flex-col gap-2 border-l-2 border-cover-ink/20 pl-4">
+              <span class="font-headline text-headline-lg text-cover-ink" data-design-text-token="headline-lg">The Hobbit</span>
+              <span class="font-body text-body-lg text-cover-muted" data-design-text-token="body-lg">J.R.R. Tolkien</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Book Info -->
+        <div class="md:col-span-7 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-3">
+            <div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Sci-Fi &amp; Fantasy</span>
+            </div>
+            <h1 class="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">The Hobbit</h1>
+            <p class="font-body text-body-lg text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-lg">by J.R.R. Tolkien</p>
+          </div>
+
+          <div class="py-4 border-y border-light-outline dark:border-dark-outline flex items-baseline justify-between">
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">฿320</span>
+            <span class="font-label text-label-md text-light-on-secondary-container dark:text-dark-on-secondary-container" data-design-text-token="label-md">In stock</span>
+          </div>
+
+          <p class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface max-w-prose text-pretty" data-design-text-token="body-lg">
+            Bilbo Baggins enjoys a quiet, unremarkable life in Bag End until the wizard Gandalf and a company of thirteen dwarves arrive at his door. Swept into a journey across Middle-earth toward the Lonely Mountain, Bilbo discovers unexpected courage, wit, and a mysterious golden ring.
+          </p>
+
+          <!-- Quantity Stepper & Add to Cart -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md pt-2">
+            <div class="inline-flex items-center justify-between border border-light-outline dark:border-dark-outline rounded bg-light-surface dark:bg-dark-surface h-11 px-1">
+              <button type="button" onclick="stepQty(-1)" aria-label="Decrease quantity" class="w-9 h-9 inline-flex items-center justify-center rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">remove</span>
+              </button>
+              <span id="qty-val" class="w-10 text-center font-label text-label-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">1</span>
+              <button type="button" onclick="stepQty(1)" aria-label="Increase quantity" class="w-9 h-9 inline-flex items-center justify-center rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+              </button>
+            </div>
+
+            <button id="add-detail-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="addDetailToCart()" class="flex-1 h-11 inline-flex items-center justify-center px-6 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-lg">Add to cart</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="border-t border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-2 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Bookly</span>
+        <p class="font-body text-body-md" data-design-text-token="body-md">An independent online bookshop. Prices in Thai baht (฿).</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    });
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    let qty = 1;
+    let cartCount = 2;
+    function stepQty(delta) {
+      qty = Math.max(1, qty + delta);
+      document.getElementById('qty-val').textContent = qty;
+    }
+    function addDetailToCart() {
+      cartCount += qty;
+      document.getElementById('cart-badge').textContent = cartCount;
+      const span = document.getElementById('add-detail-btn').querySelector('span');
+      span.textContent = 'Added to cart';
+      setTimeout(() => { span.textContent = 'Add to cart'; }, 1000);
+    }
+  </script>
+
+
+</body></html>

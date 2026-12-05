@@ -1,12 +1,180 @@
 {
-  "users": [
-    { "id": 1, "username": "admin", "password": "admin123", "role": "admin" },
-    { "id": 2, "username": "user", "password": "user123", "role": "user" }
-  ],
   "categories": [
-    { "id": 1, "name": "Fiction" }
+    { "id": 1, "name": "Fiction" },
+    { "id": 2, "name": "Non-Fiction" },
+    { "id": 3, "name": "Science" },
+    { "id": 4, "name": "History" },
+    { "id": 5, "name": "Self-Help" },
+    { "id": 6, "name": "Children" },
+    { "id": 7, "name": "Fantasy" },
+    { "id": 8, "name": "Mystery" },
+    { "id": 9, "name": "Technology" },
+    { "id": 10, "name": "Business" },
+    { "id": 11, "name": "Biography" }
   ],
   "books": [
-    { "id": 1, "title": "Matilda", "author": "Roald Dahl", "price": 26, "categoryId": 1 }
+    {
+      "id": 1,
+      "title": "Matilda",
+      "author": "Roald Dahl",
+      "description": "A gifted little girl who loves reading finds clever ways to stand up to the grown-ups who underestimate her. A warm, funny story for readers of all ages.",
+      "price": 290,
+      "imageUrl": "https://picsum.photos/seed/bookly-matilda/400/600",
+      "categoryId": 6
+    },
+    {
+      "id": 2,
+      "title": "Thinking, Fast and Slow",
+      "author": "Daniel Kahneman",
+      "description": "A tour of how the mind makes decisions, contrasting quick intuition with slow deliberate reasoning and the biases that come with each.",
+      "price": 450,
+      "imageUrl": "https://picsum.photos/seed/bookly-thinking/400/600",
+      "categoryId": 2
+    },
+    {
+      "id": 3,
+      "title": "One of Us Is Lying",
+      "author": "Karen M. McManus",
+      "description": "Five students walk into detention and only four walk out alive. Everyone has a secret, and everyone is a suspect.",
+      "price": 350,
+      "imageUrl": "https://picsum.photos/seed/bookly-lying/400/600",
+      "categoryId": 8
+    },
+    {
+      "id": 4,
+      "title": "The Adventures of Huckleberry Finn",
+      "author": "Mark Twain",
+      "description": "A runaway boy and an escaped man drift down the Mississippi River in a classic of American literature about freedom and friendship.",
+      "price": 260,
+      "imageUrl": "https://picsum.photos/seed/bookly-huckfinn/400/600",
+      "categoryId": 1
+    },
+    {
+      "id": 5,
+      "title": "Sapiens",
+      "author": "Yuval Noah Harari",
+      "description": "A sweeping history of humankind, from early foragers to the modern age, and the shared stories that let us cooperate at scale.",
+      "price": 420,
+      "imageUrl": "https://picsum.photos/seed/bookly-sapiens/400/600",
+      "categoryId": 4
+    },
+    {
+      "id": 6,
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "description": "A practical guide to building good habits and breaking bad ones through small, consistent changes that compound over time.",
+      "price": 380,
+      "imageUrl": "https://picsum.photos/seed/bookly-habits/400/600",
+      "categoryId": 5
+    },
+    {
+      "id": 7,
+      "title": "The Hobbit",
+      "author": "J.R.R. Tolkien",
+      "description": "A comfort-loving hobbit is swept into a quest with a band of dwarves to reclaim a mountain kingdom from a dragon.",
+      "price": 320,
+      "imageUrl": "https://picsum.photos/seed/bookly-hobbit/400/600",
+      "categoryId": 7
+    },
+    {
+      "id": 8,
+      "title": "A Brief History of Time",
+      "author": "Stephen Hawking",
+      "description": "An accessible introduction to black holes, the Big Bang and the nature of time, written for readers without a physics background.",
+      "price": 340,
+      "imageUrl": "https://picsum.photos/seed/bookly-time/400/600",
+      "categoryId": 3
+    },
+    {
+      "id": 9,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "description": "Principles and examples for writing readable, maintainable software, with a focus on naming, functions and refactoring.",
+      "price": 690,
+      "imageUrl": "https://picsum.photos/seed/bookly-cleancode/400/600",
+      "categoryId": 9
+    },
+    {
+      "id": 10,
+      "title": "The Lean Startup",
+      "author": "Eric Ries",
+      "description": "A method for building new businesses by testing ideas quickly, measuring what matters and learning before scaling up.",
+      "price": 400,
+      "imageUrl": "https://picsum.photos/seed/bookly-lean/400/600",
+      "categoryId": 10
+    },
+    {
+      "id": 11,
+      "title": "Educated",
+      "author": "Tara Westover",
+      "description": "A memoir of a woman raised in a remote survivalist family who teaches herself enough to reach university and rethink her past.",
+      "price": 370,
+      "imageUrl": "https://picsum.photos/seed/bookly-educated/400/600",
+      "categoryId": 11
+    },
+    {
+      "id": 12,
+      "title": "1984",
+      "author": "George Orwell",
+      "description": "A chilling dystopia about surveillance, propaganda and a man who dares to think for himself under a totalitarian regime.",
+      "price": 280,
+      "imageUrl": "https://picsum.photos/seed/bookly-1984/400/600",
+      "categoryId": 1
+    },
+    {
+      "id": 13,
+      "title": "The Little Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "description": "A pilot stranded in the desert meets a young prince from a tiny planet, in a gentle tale about love, loss and seeing what matters.",
+      "price": 240,
+      "imageUrl": "https://picsum.photos/seed/bookly-prince/400/600",
+      "categoryId": 6
+    },
+    {
+    "id": 14,
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "description": "On the desert planet Arrakis, Paul Atreides becomes caught in a dangerous struggle involving political betrayal, powerful families, ancient prophecies, and the universe's most valuable resource known as spice. An epic science fiction story about power, survival, religion, and ecology.",
+    "price": 480,
+    "imageUrl": "https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg",
+    "categoryId": 7
+  },
+  {
+    "id": 15,
+    "title": "The Hunger Games",
+    "author": "Suzanne Collins",
+    "description": "In a dystopian future, Katniss Everdeen volunteers to take her sister's place in the Hunger Games, a televised competition where young contestants must fight to survive. As she enters the arena, she becomes a symbol of hope and rebellion against a powerful government.",
+    "price": 390,
+    "imageUrl": "https://covers.openlibrary.org/b/isbn/9780439023481-L.jpg",
+    "categoryId": 7
+  },
+  {
+    "id": 16,
+    "title": "The Maze Runner",
+    "author": "James Dashner",
+    "description": "Thomas wakes up in a mysterious elevator with no memory of his past. He finds himself in the Glade, a strange place surrounded by enormous moving walls that form a dangerous maze. Along with other teenagers, he must uncover the secrets of the maze and find a way to escape.",
+    "price": 370,
+    "imageUrl": "https://covers.openlibrary.org/b/isbn/9780385737951-L.jpg",
+    "categoryId": 7
+  }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "items": [
+        { "bookId": 1, "title": "Matilda", "price": 290, "quantity": 2 },
+        { "bookId": 6, "title": "Atomic Habits", "price": 380, "quantity": 1 }
+      ],
+      "total": 960,
+      "createdAt": "2026-12-01T10:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "items": [
+        { "bookId": 9, "title": "Clean Code", "price": 690, "quantity": 1 }
+      ],
+      "total": 690,
+      "createdAt": "2026-12-02T14:05:00.000Z"
+    }
   ]
 }
