@@ -1,25 +1,23 @@
 import { Link } from "react-router";
 import { buttonClasses } from "../components/Button";
-import { PageContainer } from "../components/PageContainer";
 
-// TODO [A]: build from stitch_bookly_bookstore_web_app/404_page_not_found/code.html
 export function NotFoundPage() {
   return (
-    <PageContainer>
-      <section className="flex flex-col items-start gap-4 max-w-lg">
-        <span className="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+    <div className="flex items-center justify-center px-gutter-md py-section">
+      <section className="w-full max-w-md bg-surface border border-outline rounded-lg p-8 flex flex-col items-center text-center gap-4">
+        <span className="font-label text-label-md text-on-surface-muted tabular-nums">
           404
         </span>
-        <h1 className="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface">
+        <h1 className="font-headline text-headline-lg text-on-surface">
           Page not found
         </h1>
-        <p className="font-body text-body-md text-on-surface-muted">
-          The page you are looking for does not exist or may have been moved.
+        <p className="font-body text-body-md text-on-surface-muted text-pretty">
+          The shelf or book you are looking for could not be found.
         </p>
-        <Link to="/books" className={buttonClasses("primary", "md")}>
+        <Link to="/books" className={buttonClasses("primary", "md", "mt-2")}>
           Back to books
         </Link>
       </section>
-    </PageContainer>
+    </div>
   );
 }
