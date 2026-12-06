@@ -1,11 +1,13 @@
 import {
+  data,
   redirect,
   type ActionFunctionArgs,
   type LoaderFunctionArgs,
 } from "react-router";
-import { deleteBook, getBooks } from "../api/bookAPI";
+import { createBook, deleteBook, getBooks } from "../api/bookAPI";
 import { getCategories } from "../api/categoryAPI";
 import type { Book, BookActionData, Category } from "../types";
+import { parseBookForm, validateBook } from "../utils/validateBook";
 
 export async function adminBooksLoader({
   request,
@@ -21,18 +23,24 @@ export async function bookFormLoader({
   params,
   request,
 }: LoaderFunctionArgs): Promise<{ book: Book | null; categories: Category[] }> {
-  // TODO [B]: load categories and, when params.id is present, load the book for edit mode
+  // TODO [B]: when params.id is present, load the book for edit mode
   void params;
-  void request;
-  return { book: null, categories: [] };
+  const categories = await getCategories(request.signal);
+  return { book: null, categories };
 }
 
 export async function createBookAction({
   request,
-}: ActionFunctionArgs): Promise<BookActionData | Response> {
-  // TODO [B]: parse FormData, validate with validateBook, call createBook, redirect("/admin/books")
-  void request;
-  return { errors: {} };
+}: ActionFunctionArgs): Promise<ReturnType<typeof data<BookActionData>> | Response> {
+  const input = parseBookForm(await request.formData());
+  const errors = validateBook(input);
+
+  if (Object.keys(errors).length > 0) {
+    return data({ errors }, { status: 400 });
+  }
+
+  await createBook(input);
+  return redirect("/admin/books?saved=created");
 }
 
 export async function updateBookAction({
