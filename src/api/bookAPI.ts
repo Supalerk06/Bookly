@@ -40,6 +40,14 @@ export function getBook(
 
 // ===== [B] WRITE =====
 
+// TODO: merge with getBook after both branches are merged
+export function getBookForEdit(
+  id: number,
+  signal?: AbortSignal,
+): Promise<Book> {
+  return request<Book>(`/books/${id}`, { signal });
+}
+
 export function createBook(input: BookInput): Promise<Book> {
   return request<Book>("/books", {
     method: "POST",
