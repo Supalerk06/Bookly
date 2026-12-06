@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Form, Link, useActionData, useLoaderData } from "react-router";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import type {
   bookFormLoader,
   createBookAction,
@@ -12,12 +12,29 @@ import type { BookInput } from "../../types";
 import { getCoverTone } from "../../utils/cover";
 import { validateBook } from "../../utils/validateBook";
 
+const FIELD_ORDER: ReadonlyArray<keyof BookInput> = [
+  "title",
+  "author",
+  "categoryId",
+  "price",
+  "imageUrl",
+  "description",
+];
+
+type FieldElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
 export function BookFormPage() {
   const { book, categories } = useLoaderData<typeof bookFormLoader>();
   const actionData = useActionData<
     typeof createBookAction | typeof updateBookAction
   >();
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state === "submitting";
   const isEditing = book != null;
+
+  const fieldRefs = useRef<Partial<Record<keyof BookInput, FieldElement | null>>>(
+    {},
+  );
 
   const [title, setTitle] = useState(book?.title ?? "");
   const [author, setAuthor] = useState(book?.author ?? "");
@@ -55,10 +72,24 @@ export function BookFormPage() {
     return actionData?.errors?.[field];
   }
 
+  function focusFirstInvalid(errors: Partial<Record<keyof BookInput, string>>) {
+    const firstInvalid = FIELD_ORDER.find((field) => Boolean(errors[field]));
+    if (firstInvalid) {
+      fieldRefs.current[firstInvalid]?.focus();
+    }
+  }
+
+  useEffect(() => {
+    if (actionData?.errors) {
+      focusFirstInvalid(actionData.errors);
+    }
+  }, [actionData]);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     setSubmitted(true);
     if (Object.keys(clientErrors).length > 0) {
       event.preventDefault();
+      focusFirstInvalid(clientErrors);
     }
   }
 
@@ -93,6 +124,9 @@ export function BookFormPage() {
             {(props) => (
               <input
                 {...props}
+                ref={(el) => {
+                  fieldRefs.current.title = el;
+                }}
                 type="text"
                 name="title"
                 value={title}
@@ -107,6 +141,9 @@ export function BookFormPage() {
             {(props) => (
               <input
                 {...props}
+                ref={(el) => {
+                  fieldRefs.current.author = el;
+                }}
                 type="text"
                 name="author"
                 value={author}
@@ -123,6 +160,9 @@ export function BookFormPage() {
                 <div className="relative flex items-center">
                   <select
                     {...props}
+                    ref={(el) => {
+                      fieldRefs.current.categoryId = el;
+                    }}
                     name="categoryId"
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
@@ -148,6 +188,9 @@ export function BookFormPage() {
               {({ className, ...props }) => (
                 <input
                   {...props}
+                  ref={(el) => {
+                    fieldRefs.current.price = el;
+                  }}
                   type="number"
                   name="price"
                   value={price}
@@ -164,6 +207,9 @@ export function BookFormPage() {
             {(props) => (
               <input
                 {...props}
+                ref={(el) => {
+                  fieldRefs.current.imageUrl = el;
+                }}
                 type="url"
                 name="imageUrl"
                 value={imageUrl}
@@ -178,6 +224,9 @@ export function BookFormPage() {
             {(props) => (
               <textarea
                 {...props}
+                ref={(el) => {
+                  fieldRefs.current.description = el;
+                }}
                 rows={4}
                 name="description"
                 value={description}
@@ -199,8 +248,14 @@ export function BookFormPage() {
             >
               Cancel
             </Link>
-            <Button type="submit" variant="primary" size="md" className="px-5">
-              Save book
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={isSubmitting}
+              className="px-5"
+            >
+              {isSubmitting ? "Saving..." : "Save book"}
             </Button>
           </div>
         </Form>

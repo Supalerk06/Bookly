@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Form, Link, useLoaderData, useNavigation } from "react-router";
+import {
+  Form,
+  Link,
+  useLoaderData,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { BookTable } from "../../components/BookTable";
 import { Button, buttonClasses } from "../../components/Button";
 import { ConfirmModal } from "../../components/ConfirmModal";
@@ -11,9 +17,18 @@ import type { Book } from "../../types";
 
 export function AdminBooksPage() {
   const { books, categories } = useLoaderData<typeof adminBooksLoader>();
+  const [searchParams] = useSearchParams();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null);
+
+  const savedStatus = searchParams.get("saved");
+  const savedMessages: Record<string, string> = {
+    created: "Book added.",
+    updated: "Book updated.",
+    deleted: "Book deleted.",
+  };
+  const savedMessage = savedStatus ? savedMessages[savedStatus] : undefined;
 
   const modalBook =
     pendingDelete && books.some((book) => book.id === pendingDelete.id)
@@ -51,6 +66,25 @@ export function AdminBooksPage() {
           <span>Add book</span>
         </Link>
       </div>
+
+      {savedMessage ? (
+        <div
+          role="status"
+          className="bg-secondary-container text-on-secondary-container border border-outline rounded-lg px-4 py-3 flex items-center justify-between gap-3"
+        >
+          <span className="inline-flex items-center gap-2 font-label text-label-md">
+            <Icon name="check_circle" className="text-[18px]" />
+            <span>{savedMessage}</span>
+          </span>
+          <Link
+            to="/admin/books"
+            aria-label="Dismiss notification"
+            className="inline-flex items-center justify-center p-1 rounded-md hover:bg-surface-hover transition-colors duration-state-change"
+          >
+            <Icon name="close" className="text-[18px]" />
+          </Link>
+        </div>
+      ) : null}
 
       {books.length === 0 ? (
         <EmptyState

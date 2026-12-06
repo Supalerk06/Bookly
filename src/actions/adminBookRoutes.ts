@@ -98,5 +98,5 @@ export async function deleteBookAction({
   }
 
   await deleteBook(id);
-  return redirect("/admin/books");
+  return redirect("/admin/books?saved=deleted");
 }
