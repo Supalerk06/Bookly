@@ -31,14 +31,11 @@ export function getBooks(
   return request<Book[]>(query ? `/books?${query}` : "/books", { signal });
 }
 
-export async function getBook(
+export function getBook(
   id: number,
   signal?: AbortSignal,
 ): Promise<Book | null> {
-  // TODO [A]: fetch single book from GET /books/:id
-  void id;
-  void signal;
-  return null;
+  return request<Book>(`/books/${id}`, { signal });
 }
 
 // ===== [B] WRITE =====

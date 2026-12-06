@@ -1,5 +1,5 @@
 import type { LoaderFunctionArgs } from "react-router";
-import { getBooks } from "../api/bookAPI";
+import { getBook, getBooks } from "../api/bookAPI";
 import { getCategories } from "../api/categoryAPI";
 import type { Book, Category } from "../types";
 
@@ -32,11 +32,25 @@ export async function bookDetailLoader({
   params,
   request,
 }: LoaderFunctionArgs): Promise<{
-  book: Book | null;
+  book: Book;
   category: Category | null;
 }> {
-  // TODO [A]: fetch book by params.id and matching category
-  void params;
-  void request;
-  return { book: null, category: null };
+  const id = Number(params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Response("Not Found", { status: 404, statusText: "Not Found" });
+  }
+
+  const [book, categories] = await Promise.all([
+    getBook(id, request.signal),
+    getCategories(request.signal),
+  ]);
+
+  if (!book) {
+    throw new Response("Not Found", { status: 404, statusText: "Not Found" });
+  }
+
+  const category =
+    categories.find((item) => item.id === book.categoryId) ?? null;
+
+  return { book, category };
 }
