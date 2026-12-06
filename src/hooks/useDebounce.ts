@@ -1,5 +1,14 @@
-// TODO [A]: implement debounce hook with useState + useEffect + setTimeout
+import { useEffect, useState } from "react";
+
 export function useDebounce<T>(value: T, delay = 300): T {
-  void delay;
-  return value;
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debouncedValue;
 }

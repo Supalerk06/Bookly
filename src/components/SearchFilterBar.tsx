@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
+import { useDebounce } from "../hooks/useDebounce";
 import type { Category } from "../types";
 import { Icon } from "./Icon";
 
@@ -6,7 +9,61 @@ interface SearchFilterBarProps {
 }
 
 export function SearchFilterBar({ categories }: SearchFilterBarProps) {
-  // TODO [A]: sync search, category, and sort inputs with URL query params and debounce search
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlQ = searchParams.get("q") ?? "";
+  const urlCategory = searchParams.get("category") ?? "all";
+  const urlSort = searchParams.get("sort") ?? "recommended";
+
+  const [searchTerm, setSearchTerm] = useState(urlQ);
+  const [prevUrlQ, setPrevUrlQ] = useState(urlQ);
+  const debouncedSearch = useDebounce(searchTerm, 300);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  if (urlQ !== prevUrlQ) {
+    setPrevUrlQ(urlQ);
+    if (urlQ !== debouncedSearch) {
+      setSearchTerm(urlQ);
+    }
+  }
+
+  useEffect(() => {
+    const trimmed = debouncedSearch.trim();
+    const currentQ = searchParams.get("q") ?? "";
+    if (trimmed === currentQ) return;
+
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (trimmed) {
+          next.set("q", trimmed);
+        } else {
+          next.delete("q");
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }, [debouncedSearch, searchParams, setSearchParams]);
+
+  function updateParam(key: string, value: string, defaultValue: string) {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (!value || value === defaultValue) {
+          next.delete(key);
+        } else {
+          next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  function handleClearSearch() {
+    setSearchTerm("");
+    searchInputRef.current?.focus();
+  }
 
   return (
     <section
@@ -21,11 +78,24 @@ export function SearchFilterBar({ categories }: SearchFilterBarProps) {
             className="text-[20px] text-on-surface-muted absolute left-3.5 pointer-events-none"
           />
           <input
+            ref={searchInputRef}
             name="q"
             type="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by title or author..."
-            className="w-full rounded-md pl-10 pr-3.5 py-2.5 bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:border-primary focus:outline-none"
+            className="w-full rounded-md pl-10 pr-9 py-2.5 bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:border-primary focus:outline-none"
           />
+          {searchTerm ? (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              aria-label="Clear search"
+              className="absolute right-2.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-state-change cursor-pointer"
+            >
+              <Icon name="close" className="text-[16px]" />
+            </button>
+          ) : null}
         </label>
       </div>
 
@@ -38,7 +108,8 @@ export function SearchFilterBar({ categories }: SearchFilterBarProps) {
           />
           <select
             name="category"
-            defaultValue="all"
+            value={urlCategory}
+            onChange={(e) => updateParam("category", e.target.value, "all")}
             className="w-full min-w-0 appearance-none truncate rounded-md pl-9 pr-8 py-2.5 bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none cursor-pointer"
           >
             <option value="all">All categories</option>
@@ -62,7 +133,10 @@ export function SearchFilterBar({ categories }: SearchFilterBarProps) {
           />
           <select
             name="sort"
-            defaultValue="recommended"
+            value={urlSort}
+            onChange={(e) =>
+              updateParam("sort", e.target.value, "recommended")
+            }
             className="w-full min-w-0 appearance-none truncate rounded-md pl-9 pr-8 py-2.5 bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none cursor-pointer"
           >
             <option value="recommended">Recommended</option>

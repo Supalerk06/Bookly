@@ -3,12 +3,32 @@ import { request } from "./client";
 
 // ===== [A] READ =====
 
+const SORT_OPTIONS: Record<string, { sort: string; order: string }> = {
+  "price-asc": { sort: "price", order: "asc" },
+  "price-desc": { sort: "price", order: "desc" },
+  "title-asc": { sort: "title", order: "asc" },
+};
+
 export function getBooks(
-  _params?: BookQueryParams,
+  params?: BookQueryParams,
   signal?: AbortSignal,
 ): Promise<Book[]> {
-  // TODO [A]: map q, categoryId, _sort, _order to query string
-  return request<Book[]>("/books", { signal });
+  const searchParams = new URLSearchParams();
+
+  if (params?.q?.trim()) {
+    searchParams.set("q", params.q.trim());
+  }
+  if (params?.categoryId !== undefined && Number.isFinite(params.categoryId)) {
+    searchParams.set("categoryId", String(params.categoryId));
+  }
+  if (params?.sort && SORT_OPTIONS[params.sort]) {
+    const { sort, order } = SORT_OPTIONS[params.sort];
+    searchParams.set("_sort", sort);
+    searchParams.set("_order", order);
+  }
+
+  const query = searchParams.toString();
+  return request<Book[]>(query ? `/books?${query}` : "/books", { signal });
 }
 
 export async function getBook(
