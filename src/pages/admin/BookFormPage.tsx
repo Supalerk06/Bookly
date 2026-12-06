@@ -1,13 +1,22 @@
-import { useState } from "react";
-import { Form, Link, useLoaderData } from "react-router";
-import type { bookFormLoader } from "../../actions/adminBookRoutes";
+import { useState, type FormEvent } from "react";
+import { Form, Link, useActionData, useLoaderData } from "react-router";
+import type {
+  bookFormLoader,
+  createBookAction,
+  updateBookAction,
+} from "../../actions/adminBookRoutes";
 import { Button, buttonClasses } from "../../components/Button";
 import { FormField } from "../../components/FormField";
 import { Icon } from "../../components/Icon";
+import type { BookInput } from "../../types";
 import { getCoverTone } from "../../utils/cover";
+import { validateBook } from "../../utils/validateBook";
 
 export function BookFormPage() {
   const { book, categories } = useLoaderData<typeof bookFormLoader>();
+  const actionData = useActionData<
+    typeof createBookAction | typeof updateBookAction
+  >();
   const isEditing = book != null;
 
   const [title, setTitle] = useState(book?.title ?? "");
@@ -19,6 +28,39 @@ export function BookFormPage() {
   const [imageUrl, setImageUrl] = useState(book?.imageUrl ?? "");
   const [description, setDescription] = useState(book?.description ?? "");
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const [touched, setTouched] = useState<
+    Partial<Record<keyof BookInput, boolean>>
+  >({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const currentInput: BookInput = {
+    title: title.trim(),
+    author: author.trim(),
+    categoryId: categoryId === "" ? 0 : Number(categoryId),
+    price: price.trim() === "" ? 0 : Number(price),
+    imageUrl: imageUrl.trim(),
+    description: description.trim(),
+  };
+
+  const clientErrors = validateBook(currentInput);
+
+  function markTouched(field: keyof BookInput) {
+    setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  }
+
+  function getFieldError(field: keyof BookInput): string | undefined {
+    if (submitted || touched[field]) {
+      return clientErrors[field];
+    }
+    return actionData?.errors?.[field];
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    setSubmitted(true);
+    if (Object.keys(clientErrors).length > 0) {
+      event.preventDefault();
+    }
+  }
 
   const trimmedImageUrl = imageUrl.trim();
   const showPreviewImage =
@@ -43,10 +85,11 @@ export function BookFormPage() {
         <Form
           method="post"
           key={book?.id ?? "new"}
+          onSubmit={handleSubmit}
           noValidate
           className="lg:col-span-8 w-full max-w-[640px] bg-surface border border-outline rounded-lg p-6 flex flex-col gap-5"
         >
-          <FormField label="Title">
+          <FormField label="Title" error={getFieldError("title")}>
             {(props) => (
               <input
                 {...props}
@@ -54,12 +97,13 @@ export function BookFormPage() {
                 name="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                onBlur={() => markTouched("title")}
                 placeholder="e.g. The Hobbit"
               />
             )}
           </FormField>
 
-          <FormField label="Author">
+          <FormField label="Author" error={getFieldError("author")}>
             {(props) => (
               <input
                 {...props}
@@ -67,13 +111,14 @@ export function BookFormPage() {
                 name="author"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                onBlur={() => markTouched("author")}
                 placeholder="e.g. J.R.R. Tolkien"
               />
             )}
           </FormField>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <FormField label="Category">
+            <FormField label="Category" error={getFieldError("categoryId")}>
               {({ className, ...props }) => (
                 <div className="relative flex items-center">
                   <select
@@ -81,6 +126,7 @@ export function BookFormPage() {
                     name="categoryId"
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
+                    onBlur={() => markTouched("categoryId")}
                     className={`${className} appearance-none pr-9 cursor-pointer`}
                   >
                     <option value="">Choose a category</option>
@@ -98,7 +144,7 @@ export function BookFormPage() {
               )}
             </FormField>
 
-            <FormField label="Price (฿)">
+            <FormField label="Price (฿)" error={getFieldError("price")}>
               {({ className, ...props }) => (
                 <input
                   {...props}
@@ -106,6 +152,7 @@ export function BookFormPage() {
                   name="price"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
+                  onBlur={() => markTouched("price")}
                   placeholder="e.g. 320"
                   className={`${className} tabular-nums`}
                 />
@@ -113,7 +160,7 @@ export function BookFormPage() {
             </FormField>
           </div>
 
-          <FormField label="Cover image URL">
+          <FormField label="Cover image URL" error={getFieldError("imageUrl")}>
             {(props) => (
               <input
                 {...props}
@@ -121,12 +168,13 @@ export function BookFormPage() {
                 name="imageUrl"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
+                onBlur={() => markTouched("imageUrl")}
                 placeholder="https://..."
               />
             )}
           </FormField>
 
-          <FormField label="Description">
+          <FormField label="Description" error={getFieldError("description")}>
             {(props) => (
               <textarea
                 {...props}
@@ -134,6 +182,7 @@ export function BookFormPage() {
                 name="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                onBlur={() => markTouched("description")}
                 placeholder="Write a short summary for readers..."
               />
             )}
