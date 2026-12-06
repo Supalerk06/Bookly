@@ -1,7 +1,9 @@
 import type { Order, OrderInput } from "../types";
+import { request } from "./client";
 
-export async function createOrder(input: OrderInput): Promise<Order> {
-  // TODO [A]: create order via POST /orders
-  void input;
-  throw new Error("createOrder not implemented");
+export function createOrder(input: OrderInput): Promise<Order> {
+  return request<Order>("/orders", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }

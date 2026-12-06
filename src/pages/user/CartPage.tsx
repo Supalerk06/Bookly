@@ -1,7 +1,16 @@
-import { Link } from "react-router";
+import { useEffect } from "react";
+import {
+  Form,
+  Link,
+  useActionData,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
+import type { checkoutAction } from "../../actions/cartRoutes";
 import { Button, buttonClasses } from "../../components/Button";
 import { CartItemRow } from "../../components/CartItemRow";
 import { EmptyState } from "../../components/EmptyState";
+import { Icon } from "../../components/Icon";
 import { PageContainer } from "../../components/PageContainer";
 import { useCart } from "../../context/CartContext";
 import { formatPrice } from "../../utils/format";
@@ -9,6 +18,18 @@ import { formatPrice } from "../../utils/format";
 export function CartPage() {
   const { items, totalItems, totalPrice, increase, decrease, removeItem, clear } =
     useCart();
+  const [searchParams] = useSearchParams();
+  const navigation = useNavigation();
+  const actionData = useActionData<typeof checkoutAction>();
+
+  const isOrdered = searchParams.get("ordered") === "1";
+  const isSubmitting = navigation.state === "submitting";
+
+  useEffect(() => {
+    if (isOrdered && items.length > 0) {
+      clear();
+    }
+  }, [isOrdered, items.length, clear]);
 
   return (
     <PageContainer className="gap-gutter-lg">
@@ -20,6 +41,50 @@ export function CartPage() {
           Review your selected books before placing an order.
         </p>
       </section>
+
+      {isOrdered ? (
+        <div
+          className="rounded-lg border border-secondary bg-secondary-container p-4 flex items-center justify-between gap-4"
+          role="status"
+        >
+          <div className="flex items-center gap-3">
+            <Icon
+              name="check_circle"
+              className="text-[22px] text-on-secondary-container shrink-0"
+            />
+            <div>
+              <p className="font-label text-label-lg text-on-secondary-container">
+                Order placed
+              </p>
+              <p className="font-body text-body-md text-on-secondary-container">
+                Thank you for shopping with Bookly. Your books are being
+                prepared for dispatch.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/books"
+            className="font-label text-label-md text-on-secondary-container underline shrink-0"
+          >
+            Browse books
+          </Link>
+        </div>
+      ) : null}
+
+      {actionData && "error" in actionData ? (
+        <div
+          className="rounded-lg border border-error bg-error-container p-4 flex items-center gap-3"
+          role="alert"
+        >
+          <Icon
+            name="error_outline"
+            className="text-[20px] text-on-error-container shrink-0"
+          />
+          <p className="font-body text-body-md text-on-error-container">
+            {actionData.error}
+          </p>
+        </div>
+      ) : null}
 
       {items.length === 0 ? (
         <EmptyState
@@ -72,9 +137,21 @@ export function CartPage() {
               </div>
 
               <div className="flex flex-col gap-3">
-                <Button type="button" variant="primary" className="w-full py-3">
-                  Checkout
-                </Button>
+                <Form method="post">
+                  <input
+                    type="hidden"
+                    name="cart"
+                    value={JSON.stringify(items)}
+                  />
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={isSubmitting}
+                    className="w-full py-3"
+                  >
+                    {isSubmitting ? "Placing order..." : "Checkout"}
+                  </Button>
+                </Form>
                 <Button
                   type="button"
                   variant="ghost"
