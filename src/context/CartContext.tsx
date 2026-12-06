@@ -2,12 +2,37 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
   type ReactNode,
 } from "react";
 import type { CartItem } from "../types";
 import { cartReducer } from "./cartReducer";
+
+const CART_STORAGE_KEY = "bookly-cart";
+
+function loadCartFromStorage(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is CartItem =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as CartItem).bookId === "number" &&
+        typeof (item as CartItem).title === "string" &&
+        typeof (item as CartItem).price === "number" &&
+        typeof (item as CartItem).imageUrl === "string" &&
+        typeof (item as CartItem).quantity === "number" &&
+        (item as CartItem).quantity > 0,
+    );
+  } catch {
+    return [];
+  }
+}
 
 interface CartContextValue {
   items: CartItem[];
@@ -23,8 +48,15 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  // TODO [A]: hydrate initial cart from and persist updates to localStorage["bookly-cart"]
-  const [items, dispatch] = useReducer(cartReducer, []);
+  const [items, dispatch] = useReducer(cartReducer, undefined, loadCartFromStorage);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }, [items]);
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {

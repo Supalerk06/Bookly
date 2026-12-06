@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useCart } from "../context/CartContext";
 import type { Book } from "../types";
 import { getCoverTone } from "../utils/cover";
 import { formatPrice } from "../utils/format";
@@ -12,11 +13,17 @@ interface BookCardProps {
 }
 
 export function BookCard({ book, categoryName }: BookCardProps) {
+  const { addItem } = useCart();
   const [imgError, setImgError] = useState(false);
   const showFallback = !book.imageUrl || imgError;
 
   function handleAddToCart() {
-    // TODO [A]: call useCart().addItem({ bookId: book.id, title: book.title, price: book.price, imageUrl: book.imageUrl })
+    addItem({
+      bookId: book.id,
+      title: book.title,
+      price: book.price,
+      imageUrl: book.imageUrl,
+    });
   }
 
   return (
