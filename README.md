@@ -96,7 +96,7 @@ src/
 
 ### [B] Admin side
 
-- `src/api/bookAPI.ts`: `createBook`, `updateBook`, `deleteBook`
-- `src/utils/validateBook.ts`: form validation rules
-- `src/routes/adminBookRoutes.ts`: `bookFormLoader`, `createBookAction`, `updateBookAction`, `deleteBookAction`
-- `src/pages/admin/BookFormPage.tsx`: implement from `stitch_bookly_bookstore_web_app/admin_add_edit_book/code.html` (including `FormField`)
+- [x] `src/api/bookAPI.ts`: `createBook`, `updateBook`, `deleteBook`, `getBookForEdit`
+- [x] `src/utils/validateBook.ts`: form validation rules (`validateBook`, `parseBookForm`)
+- [x] `src/actions/adminBookRoutes.ts`: `bookFormLoader`, `createBookAction`, `updateBookAction`, `deleteBookAction`
+- [x] `src/pages/admin/BookFormPage.tsx`: implement from `stitch_bookly_bookstore_web_app/admin_add_edit_book/code.html` (`FormField`)

@@ -6,7 +6,7 @@ import {
   useNavigation,
   useSearchParams,
 } from "react-router";
-import type { checkoutAction } from "../../actions/cartRoutes";
+import type { checkoutAction } from "../../actions/cartActions";
 import { Button, buttonClasses } from "../../components/Button";
 import { CartItemRow } from "../../components/CartItemRow";
 import { EmptyState } from "../../components/EmptyState";

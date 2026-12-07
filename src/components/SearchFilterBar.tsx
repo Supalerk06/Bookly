@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { useSearchParams } from "react-router";
-import { useDebounce } from "../hooks/useDebounce";
 import type { Category } from "../types";
 import { Icon } from "./Icon";
 
@@ -13,37 +12,7 @@ export function SearchFilterBar({ categories }: SearchFilterBarProps) {
   const urlQ = searchParams.get("q") ?? "";
   const urlCategory = searchParams.get("category") ?? "all";
   const urlSort = searchParams.get("sort") ?? "recommended";
-
-  const [searchTerm, setSearchTerm] = useState(urlQ);
-  const [prevUrlQ, setPrevUrlQ] = useState(urlQ);
-  const debouncedSearch = useDebounce(searchTerm, 300);
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  if (urlQ !== prevUrlQ) {
-    setPrevUrlQ(urlQ);
-    if (urlQ !== debouncedSearch) {
-      setSearchTerm(urlQ);
-    }
-  }
-
-  useEffect(() => {
-    const trimmed = debouncedSearch.trim();
-    const currentQ = searchParams.get("q") ?? "";
-    if (trimmed === currentQ) return;
-
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (trimmed) {
-          next.set("q", trimmed);
-        } else {
-          next.delete("q");
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  }, [debouncedSearch, searchParams, setSearchParams]);
 
   function updateParam(key: string, value: string, defaultValue: string) {
     setSearchParams(
@@ -61,7 +30,7 @@ export function SearchFilterBar({ categories }: SearchFilterBarProps) {
   }
 
   function handleClearSearch() {
-    setSearchTerm("");
+    updateParam("q", "", "");
     searchInputRef.current?.focus();
   }
 
@@ -81,12 +50,12 @@ export function SearchFilterBar({ categories }: SearchFilterBarProps) {
             ref={searchInputRef}
             name="q"
             type="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            value={urlQ}
+            onChange={(e) => updateParam("q", e.target.value, "")}
             placeholder="Search by title or author..."
             className="w-full rounded-md pl-10 pr-9 py-2.5 bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:border-primary focus:outline-none"
           />
-          {searchTerm ? (
+          {urlQ ? (
             <button
               type="button"
               onClick={handleClearSearch}

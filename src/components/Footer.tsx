@@ -6,7 +6,7 @@ export function Footer() {
           Bookly
         </span>
         <p className="font-body text-body-md">
-          An independent online bookshop. Prices in Thai baht (฿).
+          An independent online bookshop.
         </p>
       </div>
     </footer>

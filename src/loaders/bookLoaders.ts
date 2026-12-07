@@ -1,6 +1,7 @@
-import type { LoaderFunctionArgs } from "react-router";
+import { data, type LoaderFunctionArgs } from "react-router";
 import { getBook, getBooks } from "../api/bookAPI";
 import { getCategories } from "../api/categoryAPI";
+import { HttpError } from "../api/client";
 import type { Book, Category } from "../types";
 
 export async function booksLoader({
@@ -37,20 +38,27 @@ export async function bookDetailLoader({
 }> {
   const id = Number(params.id);
   if (!Number.isInteger(id) || id <= 0) {
-    throw new Response("Not Found", { status: 404, statusText: "Not Found" });
+    throw data("Book not found", { status: 404 });
   }
 
-  const [book, categories] = await Promise.all([
-    getBook(id, request.signal),
-    getCategories(request.signal),
-  ]);
+  try {
+    const [book, categories] = await Promise.all([
+      getBook(id, request.signal),
+      getCategories(request.signal),
+    ]);
 
-  if (!book) {
-    throw new Response("Not Found", { status: 404, statusText: "Not Found" });
+    if (!book) {
+      throw data("Book not found", { status: 404 });
+    }
+
+    const category =
+      categories.find((item) => item.id === book.categoryId) ?? null;
+
+    return { book, category };
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 404) {
+      throw data("Book not found", { status: 404 });
+    }
+    throw err;
   }
-
-  const category =
-    categories.find((item) => item.id === book.categoryId) ?? null;
-
-  return { book, category };
 }

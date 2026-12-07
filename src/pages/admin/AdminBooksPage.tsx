@@ -1,19 +1,26 @@
 import { useState } from "react";
-import { Form, Link, useLoaderData, useNavigation } from "react-router";
+import { Form, Link, useLoaderData, useSearchParams } from "react-router";
 import { BookTable } from "../../components/BookTable";
 import { Button, buttonClasses } from "../../components/Button";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { EmptyState } from "../../components/EmptyState";
 import { Icon } from "../../components/Icon";
 import { PageContainer } from "../../components/PageContainer";
-import type { adminBooksLoader } from "../../actions/adminBookRoutes";
+import type { adminBooksLoader } from "../../loaders/adminBookLoaders";
 import type { Book } from "../../types";
 
 export function AdminBooksPage() {
   const { books, categories } = useLoaderData<typeof adminBooksLoader>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+  const [searchParams] = useSearchParams();
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null);
+
+  const savedStatus = searchParams.get("saved");
+  const savedMessages: Record<string, string> = {
+    created: "Book added.",
+    updated: "Book updated.",
+    deleted: "Book deleted.",
+  };
+  const savedMessage = savedStatus ? savedMessages[savedStatus] : undefined;
 
   const categoryMap = new Map<number, string>(
     categories.map((category) => [category.id, category.name]),
@@ -41,12 +48,34 @@ export function AdminBooksPage() {
         </Link>
       </div>
 
+      {savedMessage ? (
+        <div
+          role="status"
+          className="bg-secondary-container text-on-secondary-container border border-outline rounded-lg px-4 py-3 flex items-center justify-between gap-3"
+        >
+          <span className="inline-flex items-center gap-2 font-label text-label-md">
+            <Icon name="check_circle" className="text-[18px]" />
+            <span>{savedMessage}</span>
+          </span>
+          <Link
+            to="/admin/books"
+            aria-label="Dismiss notification"
+            className="inline-flex items-center justify-center p-1 rounded-md hover:bg-surface-hover transition-colors duration-state-change"
+          >
+            <Icon name="close" className="text-[18px]" />
+          </Link>
+        </div>
+      ) : null}
+
       {books.length === 0 ? (
         <EmptyState
-          title="No books in catalog"
+          title="No books yet"
           description="Add your first book to get started."
           action={
-            <Link to="/admin/books/create" className={buttonClasses("primary", "md")}>
+            <Link
+              to="/admin/books/create"
+              className={buttonClasses("primary", "md")}
+            >
               Add book
             </Link>
           }
@@ -76,13 +105,9 @@ export function AdminBooksPage() {
               <Form
                 method="post"
                 action={`/admin/books/${pendingDelete.id}/delete`}
+                onSubmit={() => setPendingDelete(null)}
               >
-                <Button
-                  type="submit"
-                  variant="danger"
-                  size="md"
-                  disabled={isSubmitting}
-                >
+                <Button type="submit" variant="danger" size="md">
                   Delete
                 </Button>
               </Form>
