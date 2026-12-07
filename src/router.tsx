@@ -1,7 +1,14 @@
 import { createBrowserRouter, redirect } from "react-router";
+import {
+  createBookAction,
+  deleteBookAction,
+  updateBookAction,
+} from "./actions/adminBookActions";
+import { checkoutAction } from "./actions/cartActions";
 import { LoadingScreen } from "./components/LoadingScreen";
-import { AdminLayout } from "./layouts/AdminLayout";
 import { RootLayout } from "./layouts/RootLayout";
+import { adminBooksLoader, bookFormLoader } from "./loaders/adminBookLoaders";
+import { bookDetailLoader, booksLoader } from "./loaders/bookLoaders";
 import { AdminBooksPage } from "./pages/admin/AdminBooksPage";
 import { BookFormPage } from "./pages/admin/BookFormPage";
 import { ErrorPage } from "./pages/ErrorPage";
@@ -9,15 +16,6 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { BookDetailPage } from "./pages/user/BookDetailPage";
 import { BookListPage } from "./pages/user/BookListPage";
 import { CartPage } from "./pages/user/CartPage";
-import {
-  adminBooksLoader,
-  bookFormLoader,
-  createBookAction,
-  deleteBookAction,
-  updateBookAction,
-} from "./actions/adminBookRoutes";
-import { bookDetailLoader, booksLoader } from "./actions/bookLoaders";
-import { checkoutAction } from "./actions/cartRoutes";
 
 export const router = createBrowserRouter([
   {
@@ -47,7 +45,6 @@ export const router = createBrowserRouter([
       },
       {
         path: "admin",
-        element: <AdminLayout />,
         children: [
           {
             index: true,

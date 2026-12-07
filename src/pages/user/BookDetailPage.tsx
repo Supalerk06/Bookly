@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLoaderData } from "react-router";
-import type { bookDetailLoader } from "../../actions/bookLoaders";
+import type { bookDetailLoader } from "../../loaders/bookLoaders";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { useCart } from "../../context/CartContext";

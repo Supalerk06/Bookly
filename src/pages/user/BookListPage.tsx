@@ -3,7 +3,7 @@ import { BookCard } from "../../components/BookCard";
 import { EmptyState } from "../../components/EmptyState";
 import { PageContainer } from "../../components/PageContainer";
 import { SearchFilterBar } from "../../components/SearchFilterBar";
-import type { booksLoader } from "../../actions/bookLoaders";
+import type { booksLoader } from "../../loaders/bookLoaders";
 
 export function BookListPage() {
   const { books, categories } = useLoaderData<typeof booksLoader>();

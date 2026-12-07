@@ -1,9 +1,15 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { HttpError } from "../api/client";
 import { buttonClasses } from "../components/Button";
 import { Icon } from "../components/Icon";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function ErrorPage() {
   const error = useRouteError();
+
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return <NotFoundPage />;
+  }
 
   let statusLabel: string | null = null;
   let message = "Something went wrong while loading this page.";
@@ -11,6 +17,9 @@ export function ErrorPage() {
   if (isRouteErrorResponse(error)) {
     statusLabel = `${error.status}`;
     message = error.statusText || String(error.data || "") || message;
+  } else if (error instanceof HttpError) {
+    statusLabel = `${error.status}`;
+    message = error.message;
   } else if (error instanceof Error) {
     message = error.message;
   }

@@ -1,25 +1,17 @@
 import { useState } from "react";
-import {
-  Form,
-  Link,
-  useLoaderData,
-  useNavigation,
-  useSearchParams,
-} from "react-router";
+import { Form, Link, useLoaderData, useSearchParams } from "react-router";
 import { BookTable } from "../../components/BookTable";
 import { Button, buttonClasses } from "../../components/Button";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { EmptyState } from "../../components/EmptyState";
 import { Icon } from "../../components/Icon";
 import { PageContainer } from "../../components/PageContainer";
-import type { adminBooksLoader } from "../../actions/adminBookRoutes";
+import type { adminBooksLoader } from "../../loaders/adminBookLoaders";
 import type { Book } from "../../types";
 
 export function AdminBooksPage() {
   const { books, categories } = useLoaderData<typeof adminBooksLoader>();
   const [searchParams] = useSearchParams();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null);
 
   const savedStatus = searchParams.get("saved");
@@ -30,20 +22,9 @@ export function AdminBooksPage() {
   };
   const savedMessage = savedStatus ? savedMessages[savedStatus] : undefined;
 
-  const modalBook =
-    pendingDelete && books.some((book) => book.id === pendingDelete.id)
-      ? pendingDelete
-      : null;
-
   const categoryMap = new Map<number, string>(
     categories.map((category) => [category.id, category.name]),
   );
-
-  function handleCloseModal() {
-    if (!isSubmitting) {
-      setPendingDelete(null);
-    }
-  }
 
   return (
     <PageContainer className="gap-gutter-lg">
@@ -91,7 +72,10 @@ export function AdminBooksPage() {
           title="No books yet"
           description="Add your first book to get started."
           action={
-            <Link to="/admin/books/create" className={buttonClasses("primary", "md")}>
+            <Link
+              to="/admin/books/create"
+              className={buttonClasses("primary", "md")}
+            >
               Add book
             </Link>
           }
@@ -105,31 +89,26 @@ export function AdminBooksPage() {
       )}
 
       <ConfirmModal
-        open={modalBook !== null}
+        open={pendingDelete !== null}
         title="Delete this book?"
-        onClose={handleCloseModal}
+        onClose={() => setPendingDelete(null)}
         actions={
           <>
             <Button
               variant="secondary"
               size="md"
-              disabled={isSubmitting}
-              onClick={handleCloseModal}
+              onClick={() => setPendingDelete(null)}
             >
               Cancel
             </Button>
-            {modalBook ? (
+            {pendingDelete ? (
               <Form
                 method="post"
-                action={`/admin/books/${modalBook.id}/delete`}
+                action={`/admin/books/${pendingDelete.id}/delete`}
+                onSubmit={() => setPendingDelete(null)}
               >
-                <Button
-                  type="submit"
-                  variant="danger"
-                  size="md"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Deleting..." : "Delete"}
+                <Button type="submit" variant="danger" size="md">
+                  Delete
                 </Button>
               </Form>
             ) : null}
@@ -137,7 +116,7 @@ export function AdminBooksPage() {
         }
       >
         You are about to delete{" "}
-        <strong className="text-on-surface">{modalBook?.title}</strong>. This
+        <strong className="text-on-surface">{pendingDelete?.title}</strong>. This
         action cannot be undone.
       </ConfirmModal>
     </PageContainer>
