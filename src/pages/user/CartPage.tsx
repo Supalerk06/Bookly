@@ -1,35 +1,36 @@
-import { useEffect } from "react";
 import {
   Form,
   Link,
   useActionData,
+  useLoaderData,
   useNavigation,
   useSearchParams,
 } from "react-router";
-import type { checkoutAction } from "../../actions/cartActions";
+import type { cartAction } from "../../actions/cartActions";
 import { Button, buttonClasses } from "../../components/Button";
 import { CartItemRow } from "../../components/CartItemRow";
 import { EmptyState } from "../../components/EmptyState";
 import { Icon } from "../../components/Icon";
 import { PageContainer } from "../../components/PageContainer";
-import { useCart } from "../../context/CartContext";
+import type { cartLoader } from "../../loaders/cartLoaders";
 import { formatPrice } from "../../utils/format";
 
 export function CartPage() {
-  const { items, totalItems, totalPrice, increase, decrease, removeItem, clear } =
-    useCart();
+  const { items } = useLoaderData<typeof cartLoader>();
   const [searchParams] = useSearchParams();
   const navigation = useNavigation();
-  const actionData = useActionData<typeof checkoutAction>();
+  const actionData = useActionData<typeof cartAction>();
 
   const isOrdered = searchParams.get("ordered") === "1";
-  const isSubmitting = navigation.state === "submitting";
+  const isSubmittingCheckout =
+    navigation.state === "submitting" &&
+    navigation.formData?.get("intent") === "checkout";
 
-  useEffect(() => {
-    if (isOrdered && items.length > 0) {
-      clear();
-    }
-  }, [isOrdered, items.length, clear]);
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
 
   return (
     <PageContainer className="gap-gutter-lg">
@@ -101,13 +102,7 @@ export function CartPage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           <div className="lg:col-span-8 flex flex-col gap-gutter-md">
             {items.map((item) => (
-              <CartItemRow
-                key={item.bookId}
-                item={item}
-                onIncrease={increase}
-                onDecrease={decrease}
-                onRemove={removeItem}
-              />
+              <CartItemRow key={item.id} item={item} />
             ))}
           </div>
 
@@ -137,29 +132,28 @@ export function CartPage() {
               </div>
 
               <div className="flex flex-col gap-3">
-                <Form method="post">
-                  <input
-                    type="hidden"
-                    name="cart"
-                    value={JSON.stringify(items)}
-                  />
+                <Form method="post" action="/cart">
+                  <input type="hidden" name="intent" value="checkout" />
                   <Button
                     type="submit"
                     variant="primary"
-                    disabled={isSubmitting}
+                    disabled={isSubmittingCheckout}
                     className="w-full py-3"
                   >
-                    {isSubmitting ? "Placing order..." : "Checkout"}
+                    {isSubmittingCheckout ? "Placing order..." : "Checkout"}
                   </Button>
                 </Form>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={clear}
-                  className="w-full py-2 text-on-surface-muted hover:text-on-surface"
-                >
-                  Clear cart
-                </Button>
+
+                <Form method="post" action="/cart">
+                  <input type="hidden" name="intent" value="clear" />
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    className="w-full py-2 text-on-surface-muted hover:text-on-surface"
+                  >
+                    Clear cart
+                  </Button>
+                </Form>
               </div>
             </div>
           </aside>

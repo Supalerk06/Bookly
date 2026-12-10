@@ -1,50 +1,23 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useLoaderData } from "react-router";
-import type { bookDetailLoader } from "../../loaders/bookLoaders";
+import { useState } from "react";
+import { Form, Link, useLoaderData, useNavigation } from "react-router";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
-import { useCart } from "../../context/CartContext";
+import type { bookDetailLoader } from "../../loaders/bookLoaders";
 import { getCoverTone } from "../../utils/cover";
 import { formatPrice } from "../../utils/format";
 
 export function BookDetailPage() {
   const { book, category } = useLoaderData<typeof bookDetailLoader>();
-  const { addItem } = useCart();
+  const navigation = useNavigation();
 
   const [quantity, setQuantity] = useState(1);
   const [imgError, setImgError] = useState(false);
-  const [added, setAdded] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
 
   const categoryName = category?.name ?? "Uncategorized";
   const showFallback = !book.imageUrl || imgError;
-
-  function handleAddToCart() {
-    addItem(
-      {
-        bookId: book.id,
-        title: book.title,
-        price: book.price,
-        imageUrl: book.imageUrl,
-      },
-      quantity,
-    );
-    setAdded(true);
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    timerRef.current = setTimeout(() => {
-      setAdded(false);
-    }, 1000);
-  }
+  const isAdding =
+    navigation.state === "submitting" &&
+    navigation.formData?.get("intent") === "add";
 
   return (
     <div className="max-w-5xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl sm:py-section flex flex-col gap-gutter-xl">
@@ -140,15 +113,28 @@ export function BookDetailPage() {
               </button>
             </div>
 
-            <Button
-              type="button"
-              variant="primary"
-              onClick={handleAddToCart}
-              className="flex-1 h-11 px-6"
-            >
-              <Icon name="add_shopping_cart" className="text-[18px]" />
-              <span>{added ? "Added to cart" : "Add to cart"}</span>
-            </Button>
+            <Form method="post" action="/cart" className="flex-1">
+              <input type="hidden" name="intent" value="add" />
+              <input type="hidden" name="bookId" value={book.id} />
+              <input type="hidden" name="title" value={book.title} />
+              <input type="hidden" name="price" value={book.price} />
+              <input type="hidden" name="imageUrl" value={book.imageUrl} />
+              <input type="hidden" name="quantity" value={quantity} />
+              <input
+                type="hidden"
+                name="redirectTo"
+                value={`/books/${book.id}`}
+              />
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={isAdding}
+                className="w-full h-11 px-6"
+              >
+                <Icon name="add_shopping_cart" className="text-[18px]" />
+                <span>{isAdding ? "Adding..." : "Add to cart"}</span>
+              </Button>
+            </Form>
           </div>
         </div>
       </section>

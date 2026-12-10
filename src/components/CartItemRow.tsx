@@ -1,23 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import type { CartItem } from "../types";
+import { Form, Link } from "react-router";
+import type { CartRecord } from "../types";
 import { getCoverTone } from "../utils/cover";
 import { formatPrice } from "../utils/format";
 import { Icon } from "./Icon";
 
 interface CartItemRowProps {
-  item: CartItem;
-  onIncrease: (bookId: number) => void;
-  onDecrease: (bookId: number) => void;
-  onRemove: (bookId: number) => void;
+  item: CartRecord;
 }
 
-export function CartItemRow({
-  item,
-  onIncrease,
-  onDecrease,
-  onRemove,
-}: CartItemRowProps) {
+export function CartItemRow({ item }: CartItemRowProps) {
   const [imgError, setImgError] = useState(false);
   const showFallback = !item.imageUrl || imgError;
 
@@ -60,39 +52,52 @@ export function CartItemRow({
 
       <div className="flex items-center justify-between sm:justify-end gap-6">
         <div className="inline-flex items-center border border-outline rounded-md bg-background h-9 px-1">
-          <button
-            type="button"
-            onClick={() => onDecrease(item.bookId)}
-            aria-label={`Decrease quantity of ${item.title}`}
-            className="w-7 h-7 inline-flex items-center justify-center rounded-md text-on-surface hover:bg-surface-hover cursor-pointer"
-          >
-            <Icon name="remove" className="text-[16px]" />
-          </button>
+          <Form method="post" action="/cart">
+            <input type="hidden" name="intent" value="decrease" />
+            <input type="hidden" name="id" value={item.id} />
+            <input type="hidden" name="quantity" value={item.quantity} />
+            <button
+              type="submit"
+              aria-label={`Decrease quantity of ${item.title}`}
+              className="w-7 h-7 inline-flex items-center justify-center rounded-md text-on-surface hover:bg-surface-hover cursor-pointer"
+            >
+              <Icon name="remove" className="text-[16px]" />
+            </button>
+          </Form>
+
           <span className="w-8 text-center font-label text-label-md tabular-nums text-on-surface">
             {item.quantity}
           </span>
-          <button
-            type="button"
-            onClick={() => onIncrease(item.bookId)}
-            aria-label={`Increase quantity of ${item.title}`}
-            className="w-7 h-7 inline-flex items-center justify-center rounded-md text-on-surface hover:bg-surface-hover cursor-pointer"
-          >
-            <Icon name="add" className="text-[16px]" />
-          </button>
+
+          <Form method="post" action="/cart">
+            <input type="hidden" name="intent" value="increase" />
+            <input type="hidden" name="id" value={item.id} />
+            <input type="hidden" name="quantity" value={item.quantity} />
+            <button
+              type="submit"
+              aria-label={`Increase quantity of ${item.title}`}
+              className="w-7 h-7 inline-flex items-center justify-center rounded-md text-on-surface hover:bg-surface-hover cursor-pointer"
+            >
+              <Icon name="add" className="text-[16px]" />
+            </button>
+          </Form>
         </div>
 
         <span className="font-body text-title-md text-on-surface tabular-nums min-w-[64px] text-right">
           {formatPrice(item.price * item.quantity)}
         </span>
 
-        <button
-          type="button"
-          onClick={() => onRemove(item.bookId)}
-          aria-label={`Remove ${item.title}`}
-          className="w-8 h-8 inline-flex items-center justify-center rounded-md text-on-surface-muted hover:text-error transition-colors duration-state-change cursor-pointer"
-        >
-          <Icon name="delete_outline" className="text-[20px]" />
-        </button>
+        <Form method="post" action="/cart">
+          <input type="hidden" name="intent" value="remove" />
+          <input type="hidden" name="id" value={item.id} />
+          <button
+            type="submit"
+            aria-label={`Remove ${item.title}`}
+            className="w-8 h-8 inline-flex items-center justify-center rounded-md text-on-surface-muted hover:text-error transition-colors duration-state-change cursor-pointer"
+          >
+            <Icon name="delete_outline" className="text-[20px]" />
+          </button>
+        </Form>
       </div>
     </article>
   );

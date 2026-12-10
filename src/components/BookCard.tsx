@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { useCart } from "../context/CartContext";
+import { Form, Link } from "react-router";
 import type { Book } from "../types";
 import { getCoverTone } from "../utils/cover";
 import { formatPrice } from "../utils/format";
@@ -13,18 +12,8 @@ interface BookCardProps {
 }
 
 export function BookCard({ book, categoryName }: BookCardProps) {
-  const { addItem } = useCart();
   const [imgError, setImgError] = useState(false);
   const showFallback = !book.imageUrl || imgError;
-
-  function handleAddToCart() {
-    addItem({
-      bookId: book.id,
-      title: book.title,
-      price: book.price,
-      imageUrl: book.imageUrl,
-    });
-  }
 
   return (
     <article className="bg-surface border border-outline rounded-lg p-3 sm:p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors duration-state-change">
@@ -80,16 +69,24 @@ export function BookCard({ book, categoryName }: BookCardProps) {
       </Link>
 
       <footer>
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          onClick={handleAddToCart}
-          className="w-full py-2.5"
-        >
-          <Icon name="add_shopping_cart" className="text-[16px]" />
-          <span>Add to cart</span>
-        </Button>
+        <Form method="post" action="/cart">
+          <input type="hidden" name="intent" value="add" />
+          <input type="hidden" name="bookId" value={book.id} />
+          <input type="hidden" name="title" value={book.title} />
+          <input type="hidden" name="price" value={book.price} />
+          <input type="hidden" name="imageUrl" value={book.imageUrl} />
+          <input type="hidden" name="quantity" value="1" />
+          <input type="hidden" name="redirectTo" value="/books" />
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            className="w-full py-2.5"
+          >
+            <Icon name="add_shopping_cart" className="text-[16px]" />
+            <span>Add to cart</span>
+          </Button>
+        </Form>
       </footer>
     </article>
   );

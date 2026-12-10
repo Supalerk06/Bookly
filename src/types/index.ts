@@ -23,6 +23,10 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface CartRecord extends CartItem {
+  id: number;
+}
+
 export interface OrderItem {
   bookId: number;
   title: string;

@@ -4,11 +4,12 @@ import {
   deleteBookAction,
   updateBookAction,
 } from "./actions/adminBookActions";
-import { checkoutAction } from "./actions/cartActions";
+import { cartAction } from "./actions/cartActions";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { RootLayout } from "./layouts/RootLayout";
 import { adminBooksLoader, bookFormLoader } from "./loaders/adminBookLoaders";
 import { bookDetailLoader, booksLoader } from "./loaders/bookLoaders";
+import { cartLoader } from "./loaders/cartLoaders";
 import { AdminBooksPage } from "./pages/admin/AdminBooksPage";
 import { BookFormPage } from "./pages/admin/BookFormPage";
 import { ErrorPage } from "./pages/ErrorPage";
@@ -19,8 +20,10 @@ import { CartPage } from "./pages/user/CartPage";
 
 export const router = createBrowserRouter([
   {
+    id: "root",
     path: "/",
     element: <RootLayout />,
+    loader: cartLoader,
     errorElement: <ErrorPage />,
     hydrateFallbackElement: <LoadingScreen />,
     children: [
@@ -41,7 +44,8 @@ export const router = createBrowserRouter([
       {
         path: "cart",
         element: <CartPage />,
-        action: checkoutAction,
+        loader: cartLoader,
+        action: cartAction,
       },
       {
         path: "admin",

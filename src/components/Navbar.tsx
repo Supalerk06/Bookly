@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
-import { useCart } from "../context/CartContext";
+import { Link, NavLink, useRouteLoaderData } from "react-router";
+import type { cartLoader } from "../loaders/cartLoaders";
 import { Icon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -19,7 +19,9 @@ const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
   ].join(" ");
 
 export function Navbar() {
-  const { totalItems } = useCart();
+  const rootData = useRouteLoaderData<typeof cartLoader>("root");
+  const totalItems =
+    rootData?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
