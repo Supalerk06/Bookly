@@ -27,22 +27,6 @@ export interface CartRecord extends CartItem {
   id: number;
 }
 
-export interface OrderItem {
-  bookId: number;
-  title: string;
-  price: number;
-  quantity: number;
-}
-
-export interface Order {
-  id: number;
-  items: OrderItem[];
-  total: number;
-  createdAt: string;
-}
-
-export type OrderInput = Omit<Order, "id">;
-
 export type BookFormErrors = Partial<Record<keyof BookInput, string>>;
 
 export interface BookActionData {

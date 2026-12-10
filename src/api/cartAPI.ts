@@ -29,5 +29,7 @@ export function deleteCartItem(id: number): Promise<void> {
 }
 
 export async function clearCartItems(items: CartRecord[]): Promise<void> {
-  await Promise.all(items.map((item) => deleteCartItem(item.id)));
+  for (const item of items) {
+    await deleteCartItem(item.id);
+  }
 }

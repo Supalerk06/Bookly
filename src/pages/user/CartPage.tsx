@@ -4,7 +4,6 @@ import {
   useActionData,
   useLoaderData,
   useNavigation,
-  useSearchParams,
 } from "react-router";
 import type { cartAction } from "../../actions/cartActions";
 import { Button, buttonClasses } from "../../components/Button";
@@ -17,11 +16,12 @@ import { formatPrice } from "../../utils/format";
 
 export function CartPage() {
   const { items } = useLoaderData<typeof cartLoader>();
-  const [searchParams] = useSearchParams();
   const navigation = useNavigation();
   const actionData = useActionData<typeof cartAction>();
 
-  const isOrdered = searchParams.get("ordered") === "1";
+  const isOrdered = Boolean(
+    actionData && "ordered" in actionData && actionData.ordered,
+  );
   const isSubmittingCheckout =
     navigation.state === "submitting" &&
     navigation.formData?.get("intent") === "checkout";
