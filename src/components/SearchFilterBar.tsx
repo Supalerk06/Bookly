@@ -1,6 +1,10 @@
-import { useRef } from "react";
-import { useSearchParams } from "react-router";
+import { useState, type FormEvent } from "react";
+import {
+  useBookFilter,
+  useBookFilterDispatch,
+} from "../context/BookFilterContext";
 import type { Category } from "../types";
+import { Button } from "./Button";
 import { Icon } from "./Icon";
 
 interface SearchFilterBarProps {
@@ -8,116 +12,101 @@ interface SearchFilterBarProps {
 }
 
 export function SearchFilterBar({ categories }: SearchFilterBarProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const urlQ = searchParams.get("q") ?? "";
-  const urlCategory = searchParams.get("category") ?? "all";
-  const urlSort = searchParams.get("sort") ?? "recommended";
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const { searchQuery, categoryId } = useBookFilter();
+  const dispatch = useBookFilterDispatch();
+  const [inputText, setInputText] = useState(searchQuery);
 
-  function updateParam(key: string, value: string, defaultValue: string) {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (!value || value === defaultValue) {
-          next.delete(key);
-        } else {
-          next.set(key, value);
-        }
-        return next;
-      },
-      { replace: true },
-    );
+  function handleSearchSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    dispatch({ type: "SET_SEARCH", searchQuery: inputText });
   }
 
-  function handleClearSearch() {
-    updateParam("q", "", "");
-    searchInputRef.current?.focus();
+  function handleReset() {
+    setInputText("");
+    dispatch({ type: "NO_FILTER" });
   }
+
+  const hasActiveFilter =
+    searchQuery.trim() !== "" || categoryId !== null || inputText !== "";
 
   return (
     <section
-      aria-label="Filter and sort books"
-      className="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center"
+      aria-label="Filter books"
+      className="flex flex-col gap-gutter-md"
     >
-      <div className="md:col-span-6">
-        <label className="relative flex items-center w-full">
-          <span className="sr-only">Search books</span>
+      <form
+        onSubmit={handleSearchSubmit}
+        className="flex flex-col sm:flex-row gap-gutter-sm items-stretch sm:items-center"
+      >
+        <label className="relative flex items-center flex-1">
+          <span className="sr-only">Search books by title or author</span>
           <Icon
             name="search"
             className="text-[20px] text-on-surface-muted absolute left-3.5 pointer-events-none"
           />
           <input
-            ref={searchInputRef}
             name="q"
             type="search"
-            value={urlQ}
-            onChange={(e) => updateParam("q", e.target.value, "")}
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
             placeholder="Search by title or author..."
-            className="w-full rounded-md pl-10 pr-9 py-2.5 bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:border-primary focus:outline-none"
+            className="w-full rounded-md pl-10 pr-3.5 py-2.5 bg-surface border border-outline text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:border-primary focus:outline-none"
           />
-          {urlQ ? (
-            <button
+        </label>
+
+        <div className="flex items-center gap-gutter-sm">
+          <Button type="submit" variant="primary" className="py-2.5 px-5">
+            <Icon name="search" className="text-[18px]" />
+            <span>Search</span>
+          </Button>
+          {hasActiveFilter ? (
+            <Button
               type="button"
-              onClick={handleClearSearch}
-              aria-label="Clear search"
-              className="absolute right-2.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-state-change cursor-pointer"
+              variant="secondary"
+              onClick={handleReset}
+              className="py-2.5 px-4"
             >
-              <Icon name="close" className="text-[16px]" />
-            </button>
+              Reset
+            </Button>
           ) : null}
-        </label>
-      </div>
+        </div>
+      </form>
 
-      <div className="grid grid-cols-2 md:col-span-6 gap-gutter-md">
-        <label className="relative flex items-center min-w-0">
-          <span className="sr-only">Category</span>
-          <Icon
-            name="category"
-            className="text-[18px] text-on-surface-muted absolute left-3 pointer-events-none"
-          />
-          <select
-            name="category"
-            value={urlCategory}
-            onChange={(e) => updateParam("category", e.target.value, "all")}
-            className="w-full min-w-0 appearance-none truncate rounded-md pl-9 pr-8 py-2.5 bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none cursor-pointer"
-          >
-            <option value="all">All categories</option>
-            {categories.map((category) => (
-              <option key={category.id} value={String(category.id)}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <Icon
-            name="expand_more"
-            className="text-[18px] text-on-surface-muted absolute right-2.5 pointer-events-none"
-          />
-        </label>
-
-        <label className="relative flex items-center min-w-0">
-          <span className="sr-only">Sort by</span>
-          <Icon
-            name="swap_vert"
-            className="text-[18px] text-on-surface-muted absolute left-3 pointer-events-none"
-          />
-          <select
-            name="sort"
-            value={urlSort}
-            onChange={(e) =>
-              updateParam("sort", e.target.value, "recommended")
-            }
-            className="w-full min-w-0 appearance-none truncate rounded-md pl-9 pr-8 py-2.5 bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none cursor-pointer"
-          >
-            <option value="recommended">Recommended</option>
-            <option value="price-asc">Price low to high</option>
-            <option value="price-desc">Price high to low</option>
-            <option value="title-asc">Title A-Z</option>
-          </select>
-          <Icon
-            name="expand_more"
-            className="text-[18px] text-on-surface-muted absolute right-2.5 pointer-events-none"
-          />
-        </label>
+      <div
+        role="group"
+        aria-label="Filter by category"
+        className="flex flex-wrap items-center gap-gutter-sm"
+      >
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "SET_CATEGORY", categoryId: null })}
+          className={`px-3.5 py-1.5 rounded-full border font-label text-label-md transition-colors duration-state-change cursor-pointer ${
+            categoryId === null
+              ? "bg-primary text-on-primary border-primary"
+              : "bg-surface text-on-surface-muted border-outline hover:bg-surface-hover hover:text-on-surface"
+          }`}
+        >
+          All
+        </button>
+        {categories.map((category) => {
+          const isActive = categoryId === category.id;
+          return (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() =>
+                dispatch({ type: "SET_CATEGORY", categoryId: category.id })
+              }
+              className={`px-3.5 py-1.5 rounded-full border font-label text-label-md transition-colors duration-state-change cursor-pointer ${
+                isActive
+                  ? "bg-primary text-on-primary border-primary"
+                  : "bg-surface text-on-surface-muted border-outline hover:bg-surface-hover hover:text-on-surface"
+              }`}
+            >
+              {category.name}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
