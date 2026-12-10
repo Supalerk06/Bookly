@@ -13,7 +13,6 @@ import { Button, buttonClasses } from "../../components/Button";
 import { FormField } from "../../components/FormField";
 import { Icon } from "../../components/Icon";
 import type { bookFormLoader } from "../../loaders/adminBookLoaders";
-import { getCoverTone } from "../../utils/cover";
 
 export function BookFormPage() {
   const { book, categories } = useLoaderData<typeof bookFormLoader>();
@@ -25,29 +24,24 @@ export function BookFormPage() {
   const isEditing = book != null;
   const errors = actionData?.errors;
 
-  const previewCategoryName =
-    categories.find((category) => category.id === book?.categoryId)?.name ??
-    "Category";
-
   return (
-    <div className="flex-1 max-w-5xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl sm:py-section flex flex-col gap-gutter-lg">
+    <div className="flex-1 max-w-2xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl sm:py-section flex flex-col gap-gutter-lg">
       <div className="flex flex-col gap-1">
         <h1 className="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface">
           {isEditing ? "Edit book" : "Add book"}
         </h1>
         <p className="font-body text-body-md text-on-surface-muted">
-          Enter book details and preview the cover before saving to the catalog.
+          Enter book details before saving to the catalog.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-        <Form
-          method="post"
-          key={book?.id ?? "new"}
-          noValidate
-          className="lg:col-span-8 w-full max-w-[640px] bg-surface border border-outline rounded-lg p-6 flex flex-col gap-5"
-        >
-          <FormField label="Title" error={errors?.title}>
+      <Form
+        method="post"
+        key={book?.id ?? "new"}
+        noValidate
+        className="w-full bg-surface border border-outline rounded-lg p-6 flex flex-col gap-5"
+      >
+          <FormField label="Title" required error={errors?.title}>
             {(props) => (
               <input
                 {...props}
@@ -59,7 +53,7 @@ export function BookFormPage() {
             )}
           </FormField>
 
-          <FormField label="Author" error={errors?.author}>
+          <FormField label="Author" required error={errors?.author}>
             {(props) => (
               <input
                 {...props}
@@ -72,7 +66,7 @@ export function BookFormPage() {
           </FormField>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <FormField label="Category" error={errors?.categoryId}>
+            <FormField label="Category" required error={errors?.categoryId}>
               {({ className, ...props }) => (
                 <div className="relative flex items-center">
                   <select
@@ -96,7 +90,7 @@ export function BookFormPage() {
               )}
             </FormField>
 
-            <FormField label="Price (฿)" error={errors?.price}>
+            <FormField label="Price (฿)" required error={errors?.price}>
               {({ className, ...props }) => (
                 <input
                   {...props}
@@ -122,7 +116,7 @@ export function BookFormPage() {
             )}
           </FormField>
 
-          <FormField label="Description" error={errors?.description}>
+          <FormField label="Description" required error={errors?.description}>
             {(props) => (
               <textarea
                 {...props}
@@ -156,38 +150,6 @@ export function BookFormPage() {
             </Button>
           </div>
         </Form>
-
-        <aside className="lg:col-span-4 bg-surface border border-outline rounded-lg p-5 flex flex-col gap-4">
-          <span className="font-label text-label-md text-on-surface-muted">
-            Cover preview
-          </span>
-          <div
-            className={`aspect-[2/3] w-full max-w-[240px] mx-auto rounded-md ${getCoverTone(book?.id ?? 0)} border border-outline p-5 flex flex-col justify-between relative overflow-hidden`}
-          >
-            {book?.imageUrl ? (
-              <img
-                src={book.imageUrl}
-                alt={book.title}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            ) : (
-              <>
-                <span className="font-label text-label-sm text-cover-muted">
-                  {previewCategoryName}
-                </span>
-                <div className="flex flex-col gap-1 border-l-2 border-cover-ink/20 pl-3">
-                  <span className="font-headline text-title-lg text-cover-ink leading-snug">
-                    {book?.title || "Untitled book"}
-                  </span>
-                  <span className="font-body text-label-sm text-cover-muted">
-                    {book?.author || "Author name"}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-        </aside>
-      </div>
     </div>
   );
 }

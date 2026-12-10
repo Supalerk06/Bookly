@@ -11,10 +11,17 @@ interface FormFieldProps {
   label: string;
   error?: string;
   id?: string;
+  required?: boolean;
   children: (props: FormFieldControlProps) => ReactNode;
 }
 
-export function FormField({ label, error, id, children }: FormFieldProps) {
+export function FormField({
+  label,
+  error,
+  id,
+  required = false,
+  children,
+}: FormFieldProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const errorId = `${fieldId}-error`;
@@ -29,7 +36,14 @@ export function FormField({ label, error, id, children }: FormFieldProps) {
 
   return (
     <label htmlFor={fieldId} className="flex flex-col gap-1.5">
-      <span className="font-label text-label-md text-on-surface">{label}</span>
+      <span className="font-label text-label-md text-on-surface">
+        {label}
+        {required ? (
+          <span className="text-error" aria-hidden="true">
+            {" *"}
+          </span>
+        ) : null}
+      </span>
       {children({
         id: fieldId,
         "aria-invalid": hasError ? true : undefined,
